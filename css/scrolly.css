@@ -284,7 +284,133 @@ a:hover { text-decoration: underline; }
 .bubble.tool { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border); font-size: 0.72rem; }
 .bubble.tool code { font-family: var(--mono); color: var(--muted); }
 .bubble.ok { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); background: var(--accent-soft); }
+/* Ferrite: boot log lines come in one CPU mode at a time */
+.boot {
+    font-family: var(--mono); font-size: 0.85rem;
+    border: 1px solid var(--border); border-radius: 8px; background: rgba(0, 0, 0, 0.35);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+}
+.boot p {
+    margin: 0; display: flex; align-items: baseline; gap: 12px; color: var(--text);
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.boot small { margin-left: auto; font-size: 0.68rem; color: var(--muted); text-align: right; }
+.boot .bits {
+    flex: none; width: 2.6em; text-align: center; font-size: 0.7rem; font-weight: 700;
+    color: var(--accent); border: 1px solid var(--accent-line); border-radius: 4px; padding: 1px 0;
+}
+.boot .ok { color: var(--accent); }
+.scene.is-active .boot p { opacity: 1; transform: none; }
+.scene.is-active .boot p:nth-child(2) { transition-delay: 0.45s; }
+.scene.is-active .boot p:nth-child(3) { transition-delay: 0.9s; }
+.scene.is-active .boot p:nth-child(4) { transition-delay: 1.35s; }
 
+.more { display: inline-block; margin-top: 22px; font-family: var(--mono); font-size: 0.8rem; }
+
+/* ── RaGuard system map ───────────────────────────── */
+.sysmap {
+    --sm-model: var(--accent);  --sm-model-bg: rgba(52, 211, 153, 0.08);
+    --sm-code: var(--warn);     --sm-code-bg: rgba(251, 191, 36, 0.07);
+    --sm-target: #f87171;       --sm-target-bg: rgba(248, 113, 113, 0.08);
+    --sm-kb: #38bdf8;           --sm-kb-bg: rgba(56, 189, 248, 0.08);
+    --sm-off: #a78bfa;          --sm-off-bg: rgba(167, 139, 250, 0.08);
+    --sm-edge: #4b5770;
+    padding: 18vh var(--gutter);
+}
+.sm-title { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
+.sm-title a { color: var(--text); }
+.sm-lede { color: var(--muted); font-size: 1.05rem; max-width: 620px; margin: 0 0 22px; }
+.sm-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin-bottom: 32px; }
+.sm-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; }
+.sw.m { background: var(--sm-model-bg); border-color: var(--sm-model); }
+.sw.c { background: var(--sm-code-bg); border-color: var(--sm-code); }
+.sw.t { background: var(--sm-target-bg); border-color: var(--sm-target); }
+.sw.k { background: var(--sm-kb-bg); border-color: var(--sm-kb); }
+.sw.o { background: var(--sm-off-bg); border-color: var(--sm-off); }
+
+/* step buttons and narration across the top; diagram with the detail panel beside it */
+.sm-stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 12px 18px; align-items: start;
+    max-width: 1500px;
+}
+.sm-stage > .sm-trace, .sm-stage > .sm-narr { grid-column: 1 / -1; }
+.sm-stage > .sm-diagram { grid-column: 1; }
+/* the panel takes the diagram's height: contain:size stops its text from growing the row, and long text scrolls inside */
+.sm-stage > .sm-panel { grid-column: 2; align-self: stretch; contain: size; overflow-y: auto; align-content: start; }
+
+.sm-trace { display: flex; flex-wrap: wrap; gap: 6px; }
+.sm-trace button {
+    font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+    background: transparent; border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.sm-trace button:hover { color: var(--text); border-color: var(--accent-line); }
+.sm-trace button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.sm-narr, .sm-panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+/* two lines tall, so the map doesn't jump between steps */
+.sm-narr { padding: 12px 16px; font-size: 0.9rem; color: var(--muted); min-height: calc(2 * 1.6em + 24px); }
+.sm-narr b { font-family: var(--mono); font-size: 0.72rem; font-weight: 400; color: var(--accent); margin-right: 8px; }
+
+.sm-panel { padding: 20px; display: grid; gap: 10px; min-width: 0; }
+.sm-kind {
+    justify-self: start; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px; color: var(--accent); background: var(--accent-soft);
+}
+/* soft fade pinned to the panel's bottom edge while more text is below */
+.sm-panel::after {
+    content: ''; position: sticky; bottom: -20px; height: 64px; margin: -64px -20px -20px;
+    background: linear-gradient(transparent, var(--card) 85%);
+    pointer-events: none; opacity: 0; transition: opacity 0.25s;
+}
+.sm-panel.has-more::after { opacity: 1; }
+.sm-panel h3 { font-size: 1.3rem; letter-spacing: -0.02em; margin: 0; }
+.sm-panel p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.sm-panel dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 0.8rem; }
+.sm-panel dl:empty { display: none; }
+.sm-panel dt { font-family: var(--mono); color: var(--dim); }
+.sm-panel dd { margin: 0; min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+.sm-panel dd.mono { font-family: var(--mono); font-size: 0.76rem; color: var(--text); }
+.sm-note { border-left: 2px solid var(--accent-line); padding-left: 12px; font-size: 0.9rem; color: var(--text); }
+.sm-note b { display: block; font-family: var(--mono); font-size: 0.68rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+
+.sm-diagram { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+.sm-diagram svg { display: block; width: 100%; height: auto; }
+.sm-diagram text { font-family: "Inter", sans-serif; fill: var(--text); }
+.sm-diagram .t1 { font-size: 13.5px; font-weight: 600; }
+.sm-diagram .t1.sm { font-size: 12.5px; }
+.sm-diagram .t2 { font-size: 10.5px; fill: var(--muted); }
+.sm-diagram .tm, .sm-diagram .zone, .sm-diagram .edge-label { font-family: var(--mono); fill: var(--muted); }
+.sm-diagram .tm { font-size: 10px; }
+.sm-diagram .zone { font-size: 10.5px; letter-spacing: 0.04em; fill: var(--dim); }
+.sm-diagram .edge-label { font-size: 9.5px; }
+.sm-diagram .edge-label.fire { fill: var(--sm-target); }
+.sm-diagram .box { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.sm-diagram .box.ct { stroke: var(--dim); stroke-dasharray: 6 4; }
+
+.sm-node { cursor: pointer; outline: none; transition: opacity 0.3s; }
+.sm-node rect { stroke-width: 1.4; transition: stroke-width 0.15s, filter 0.3s; }
+.sm-node:hover rect, .sm-node:focus-visible rect { stroke-width: 2.4; }
+.sm-node.m rect { fill: var(--sm-model-bg); stroke: var(--sm-model); }
+.sm-node.c rect { fill: var(--sm-code-bg); stroke: var(--sm-code); }
+.sm-node.t rect { fill: var(--sm-target-bg); stroke: var(--sm-target); }
+.sm-node.k rect { fill: var(--sm-kb-bg); stroke: var(--sm-kb); }
+.sm-node.o rect { fill: var(--sm-off-bg); stroke: var(--sm-off); }
+.sm-node.sel rect { stroke-width: 3; }
+.sm-node.m.sel rect { filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.35)); }
+
+.sm-edge { fill: none; stroke: var(--sm-edge); stroke-width: 1.4; transition: opacity 0.3s; }
+.sm-edge.seam { stroke: var(--sm-model); stroke-dasharray: 3 3; }
+.sm-edge.off { stroke: var(--sm-off); stroke-dasharray: 5 4; }
+.sm-edge.fire { stroke: var(--sm-target); stroke-width: 2; }
+/* tracing a step: everything not in it fades back */
+svg.dim .sm-node:not(.on) { opacity: 0.22; }
+svg.dim .sm-edge:not(.on) { opacity: 0.12; }
+svg.dim .sm-edge.on { animation: sm-flow 0.8s linear infinite; stroke-dasharray: 5 4; }
 
 /* ── Research ─────────────────────────────────────── */
 .research { padding: 18vh var(--gutter); }
@@ -336,6 +462,14 @@ a:hover { text-decoration: underline; }
 .links a { color: var(--muted); }
 .links a::before { content: "↗ "; color: var(--accent); }
 
+/* system map: stack the side column under the diagram, which scrolls sideways */
+@media (max-width: 1080px) {
+    .sm-stage { grid-template-columns: minmax(0, 1fr); }
+    .sm-stage > * { grid-column: 1 !important; }
+    .sm-stage > .sm-panel { contain: none; overflow-y: visible; }
+    .sm-diagram svg { min-width: 860px; }
+}
+
 /* ── Mobile: graphic pinned on top, steps scroll over it ── */
 @media (max-width: 860px) {
     :root { --gutter: 20px; }
@@ -378,6 +512,7 @@ a:hover { text-decoration: underline; }
     .points li { color: var(--muted); }
 }
 
+@keyframes sm-flow { to { stroke-dashoffset: -18; } }
 @keyframes fill-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }

@@ -17,7 +17,7 @@
     <a class="topbar-name" href="#top"><span class="accent">~/</span>lin-ju</a>
     <nav class="topbar-nav" aria-label="Chapters">
         <a href="#path" data-chapter="path">path</a>
-        <a href="#work" data-chapter="work">work</a>
+        <a href="#raguard-map" data-chapter="work">work</a>
         <a href="#research" data-chapter="research">research</a>
         <a href="#toolkit" data-chapter="toolkit">toolkit</a>
         <a href="#contact" data-chapter="contact">contact</a>
@@ -93,12 +93,211 @@
     </div>
 </section>
 
-<!-- ── 2. Work (sticky scenes) ───────────────────── -->
-<section class="scrolly scrolly--flip" id="work" data-chapter="work">
+<!-- ── 2. Work: RaGuard system map ──────────────── -->
+<section class="sysmap" id="raguard-map" data-chapter="work">
     <p class="kicker">// work</p>
+    <h2 class="sm-title"><a href="https://github.com/linnnn102/RaGuard" target="_blank" rel="noopener">RaGuard ↗</a></h2>
+    <p class="sm-lede">An agentic vulnerability scanner running entirely on local models. Click any box to see what it does, or step through a single scan.</p>
+    <div class="sm-legend" aria-label="Colour legend">
+        <span><i class="sw m"></i>model call (through the seam)</span>
+        <span><i class="sw c"></i>deterministic code / files</span>
+        <span><i class="sw t"></i>sandboxed target</span>
+        <span><i class="sw k"></i>knowledge data</span>
+        <span><i class="sw o"></i>off-host, not in the scan path</span>
+    </div>
+
+    <div class="sm-stage">
+        <div class="sm-trace" role="group" aria-label="Trace a scan">
+            <button type="button" data-scene="0" aria-pressed="false">1 · launch</button>
+            <button type="button" data-scene="1" aria-pressed="false">2 · analyse</button>
+            <button type="button" data-scene="2" aria-pressed="false">3 · pick wordlists</button>
+            <button type="button" data-scene="3" aria-pressed="false">4 · fuzz</button>
+            <button type="button" data-scene="4" aria-pressed="false">5 · mitigate</button>
+            <button type="button" data-scene="5" aria-pressed="false">6 · report + log</button>
+            <button type="button" data-scene="6" aria-pressed="false">7 · retrain loop</button>
+            <button type="button" data-scene="-1" aria-pressed="true">show all</button>
+        </div>
+        <div class="sm-narr" id="sm-narr" aria-live="polite"><b>overview</b>Three places run code during a scan: the runner container, the target container, and Ollama on the host. Colab and the cloud teachers are only used offline, to build the fine-tuned model.</div>
+
+        <div class="sm-diagram">
+        <svg id="sm-map" viewBox="0 0 1000 670" role="img" aria-label="RaGuard architecture: runner container with orchestrator, three specialist tasks and the model seam; Ollama on the host; sandboxed target container; off-host Colab training and cloud teachers.">
+            <defs>
+                <marker id="sm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sm-edge)"/></marker>
+                <marker id="sm-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sm-target)"/></marker>
+                <marker id="sm-aho" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sm-off)"/></marker>
+                <marker id="sm-ahb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sm-model)"/></marker>
+            </defs>
+
+            <!-- zones -->
+            <rect class="box" x="10" y="10" width="980" height="505" rx="12"/>
+            <text class="zone" x="26" y="30">YOUR MACHINE (HOST)</text>
+            <rect class="box ct" x="28" y="42" width="606" height="458" rx="10"/>
+            <text class="zone" x="42" y="60">raguard-runner container · uid 10001 · cap_drop ALL · read-only root · no Docker socket</text>
+            <rect class="box" x="10" y="540" width="980" height="120" rx="12" style="stroke-dasharray:2 4"/>
+            <text class="zone" x="974" y="560" text-anchor="end">OFF-HOST · offline training only, never during a scan</text>
+
+            <!-- edges -->
+            <path class="sm-edge" data-e="cli-orch" d="M220,98 H248" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="orch-t1" d="M135,121 V158" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="orch-fuzz" d="M345,121 V148" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="orch-t3" d="M535,121 V158" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="t1-fuzz" d="M220,195 H248" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="fuzz-t3" d="M440,195 H458" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="t1-rag" d="M120,232 V298" marker-end="url(#sm-ah)" marker-start="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="t3-rag" d="M470,232 V262 H160 V298" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="t2-cat" d="M300,282 V298" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge" data-e="t3-report" d="M580,232 V298" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge seam" data-e="t1-seam" d="M205,232 V378" marker-end="url(#sm-ahb)"/>
+            <path class="sm-edge seam" data-e="t2-seam" d="M425,226 V378" marker-end="url(#sm-ahb)"/>
+            <path class="sm-edge seam" data-e="t3-seam" d="M605,232 V378" marker-end="url(#sm-ahb)"/>
+            <path class="sm-edge seam" data-e="orch-seam" d="M600,121 V140 H622 V378" marker-end="url(#sm-ahb)"/>
+            <path class="sm-edge seam" data-e="cfg-seam" d="M470,438 V424" marker-end="url(#sm-ahb)"/>
+            <path class="sm-edge" data-e="seam-logs" d="M175,424 V438" marker-end="url(#sm-ah)"/>
+            <path class="sm-edge seam" data-e="seam-ollama" d="M612,401 H660" marker-end="url(#sm-ahb)" style="stroke-width:2"/>
+            <path class="sm-edge fire" data-e="ffuf-target" d="M428,248 H645 V140 H660" marker-end="url(#sm-ahr)"/>
+            <text class="edge-label fire" x="470" y="242">GET /user/FUZZ · hit = HTTP 500</text>
+            <path class="sm-edge off" data-e="logs-colab" d="M160,476 V572" marker-end="url(#sm-aho)"/>
+            <text class="edge-label" x="168" y="533">S2 curate · export JSONL</text>
+            <path class="sm-edge off" data-e="colab-ollama" d="M300,600 H350 V528 H820 V492" marker-end="url(#sm-aho)"/>
+            <text class="edge-label" x="600" y="522">S5 GGUF Q4_K_M → ollama create (S4)</text>
+            <path class="sm-edge off" data-e="teacher-seam" d="M500,578 V540 H590 V424" marker-end="url(#sm-aho)"/>
+            <text class="edge-label" x="584" y="492" text-anchor="end">S1 teacher → T1</text>
+
+            <!-- runner nodes -->
+            <g class="sm-node c" data-id="cli" tabindex="0" role="button" aria-label="CLI entry point">
+                <rect x="48" y="75" width="172" height="46" rx="7"/>
+                <text class="t1" x="62" y="96">agentsec scan</text>
+                <text class="tm" x="62" y="111">cli.py · target .py file</text>
+            </g>
+            <g class="sm-node m" data-id="orch" tabindex="0" role="button" aria-label="Orchestrator">
+                <rect x="250" y="75" width="362" height="46" rx="7"/>
+                <text class="t1" x="264" y="96">Orchestrator</text>
+                <text class="t2" x="264" y="111">fixed order by default · --agentic: qwen3:8b tool loop</text>
+            </g>
+            <g class="sm-node m" data-id="t1" tabindex="0" role="button" aria-label="T1 analyze_code">
+                <rect x="48" y="160" width="172" height="72" rx="7"/>
+                <text class="t1" x="62" y="182">T1 analyze_code</text>
+                <text class="t2" x="62" y="199">AST → 1 call per function</text>
+                <text class="t2" x="62" y="214">JSON-schema output</text>
+            </g>
+            <g class="sm-node c" data-id="fuzz" tabindex="0" role="button" aria-label="run_fuzz tool">
+                <rect x="250" y="150" width="190" height="132" rx="7"/>
+                <text class="t1" x="264" y="170">run_fuzz</text>
+                <text class="tm" x="340" y="170">plain code</text>
+            </g>
+            <g class="sm-node m" data-id="t2" tabindex="0" role="button" aria-label="T2 select_wordlists">
+                <rect x="262" y="180" width="166" height="40" rx="6"/>
+                <text class="t1 sm" x="274" y="198">T2 select_wordlists</text>
+                <text class="t2" x="274" y="212">picks ≤ 2 per finding</text>
+            </g>
+            <g class="sm-node c" data-id="ffuf" tabindex="0" role="button" aria-label="ffuf fuzzer">
+                <rect x="262" y="228" width="166" height="46" rx="6"/>
+                <text class="t1 sm" x="274" y="247">ffuf via fuzz.sh</text>
+                <text class="t2" x="274" y="262">consent gate · liveness</text>
+            </g>
+            <g class="sm-node m" data-id="t3" tabindex="0" role="button" aria-label="T3 suggest_mitigations">
+                <rect x="460" y="160" width="152" height="72" rx="7"/>
+                <text class="t1 sm" x="472" y="182">T3 suggest_</text>
+                <text class="t1 sm" x="472" y="197">mitigations</text>
+                <text class="t2" x="472" y="214">confirmed first</text>
+            </g>
+            <g class="sm-node k" data-id="rag" tabindex="0" role="button" aria-label="RAG index">
+                <rect x="48" y="300" width="150" height="62" rx="7"/>
+                <text class="t1" x="60" y="321">RAG index</text>
+                <text class="t2" x="60" y="337">CWE + CVE chunks</text>
+                <text class="tm" x="60" y="352">1024-d vectors</text>
+            </g>
+            <g class="sm-node k" data-id="cat" tabindex="0" role="button" aria-label="SecLists catalogue">
+                <rect x="250" y="300" width="160" height="62" rx="7"/>
+                <text class="t1" x="262" y="321">SecLists catalogue</text>
+                <text class="t2" x="262" y="337">181 allowed wordlists</text>
+                <text class="tm" x="262" y="352">+ 12-class fallback</text>
+            </g>
+            <g class="sm-node c" data-id="report" tabindex="0" role="button" aria-label="Full report">
+                <rect x="434" y="300" width="162" height="62" rx="7"/>
+                <text class="t1" x="448" y="325">full_report.json</text>
+                <text class="tm" x="448" y="345">results/reports/</text>
+            </g>
+            <g class="sm-node m" data-id="seam" tabindex="0" role="button" aria-label="Model-client seam">
+                <rect x="48" y="380" width="564" height="44" rx="7" style="stroke-width:2.2"/>
+                <text class="t1" x="62" y="400">Model-client seam</text>
+                <text class="t2" x="62" y="415">ModelRegistry → LoggingModelClient → Ollama / OpenAI-compatible backend</text>
+            </g>
+            <g class="sm-node c" data-id="logs" tabindex="0" role="button" aria-label="Call logs">
+                <rect x="48" y="440" width="254" height="36" rx="7"/>
+                <text class="t1 sm" x="62" y="462">logs/calls/*.jsonl</text>
+                <text class="tm" x="196" y="462">S1 · per task</text>
+            </g>
+            <g class="sm-node c" data-id="cfg" tabindex="0" role="button" aria-label="Routing config">
+                <rect x="320" y="440" width="292" height="36" rx="7"/>
+                <text class="t1 sm" x="334" y="462">config/agentsec*.yaml</text>
+                <text class="tm" x="498" y="462">S4 · routes</text>
+            </g>
+
+            <!-- host-side nodes -->
+            <g class="sm-node t" data-id="target" tabindex="0" role="button" aria-label="Target container">
+                <rect x="662" y="42" width="310" height="196" rx="9"/>
+                <text class="t1" x="678" y="66">raguard-target container</text>
+                <text class="t2" x="678" y="83">vuln_dashboard.py · Flask · 127.0.0.1:5055</text>
+                <text class="tm" x="678" y="108">uid 10001 · cap_drop ALL</text>
+                <text class="tm" x="678" y="124">no-new-privileges</text>
+                <text class="tm" x="678" y="140">read-only root · noexec tmpfs</text>
+                <text class="tm" x="678" y="156">1 CPU · 2 GB · 256 PIDs · init</text>
+                <text class="t2" x="678" y="184">8 seeded-vulnerable endpoints:</text>
+                <text class="tm" x="678" y="200">login download search preview</text>
+                <text class="tm" x="678" y="215">fetch_url get_user admin_ping</text>
+            </g>
+            <g class="sm-node m" data-id="ollama" tabindex="0" role="button" aria-label="Ollama on the host">
+                <rect x="662" y="262" width="310" height="230" rx="9"/>
+                <text class="t1" x="678" y="286">Ollama · on the host (GPU)</text>
+                <text class="t2" x="678" y="302">reached as host.docker.internal:11434</text>
+                <text class="tm" x="678" y="330">qwen3:8b</text>
+                <text class="t2" x="800" y="330">orch · T2 · T3 · baseline T1</text>
+                <text class="tm" x="678" y="352">qwen3:1.7b</text>
+                <text class="t2" x="800" y="352">off-the-shelf arm for T1</text>
+                <text class="tm" x="678" y="374">qwen3-analyze-</text>
+                <text class="tm" x="678" y="386">code-v2</text>
+                <text class="t2" x="800" y="374">tuned 1.7B LoRA</text>
+                <text class="t2" x="800" y="386">GGUF Q4_K_M</text>
+                <text class="tm" x="678" y="410">qwen3-embedding</text>
+                <text class="tm" x="678" y="422">:0.6b</text>
+                <text class="t2" x="800" y="410">RAG query embedder</text>
+                <text class="t2" x="800" y="422">0.091 s / query</text>
+                <text class="t2" x="678" y="460">Stays on the host so it can use the GPU.</text>
+                <text class="t2" x="678" y="475">Source code never leaves the machine.</text>
+            </g>
+
+            <!-- off-host nodes -->
+            <g class="sm-node o" data-id="colab" tabindex="0" role="button" aria-label="Google Colab training">
+                <rect x="122" y="574" width="178" height="64" rx="7"/>
+                <text class="t1" x="136" y="596">Google Colab</text>
+                <text class="t2" x="136" y="612">free T4 · QLoRA on</text>
+                <text class="t2" x="136" y="626">Qwen3-1.7B · ~30 min</text>
+            </g>
+            <g class="sm-node o" data-id="teacher" tabindex="0" role="button" aria-label="Cloud teacher models">
+                <rect x="420" y="578" width="250" height="60" rx="7"/>
+                <text class="t1" x="434" y="600">Cloud teacher models</text>
+                <text class="t2" x="434" y="616">Kimi K2.7-code, Muse Glimmer 30B</text>
+                <text class="t2" x="434" y="630">label the training corpus (S1)</text>
+            </g>
+        </svg>
+        </div>
+
+        <aside class="sm-panel" aria-live="polite">
+            <span class="sm-kind" id="sm-kind">start here</span>
+            <h3 id="sm-ptitle">Pick a box</h3>
+            <p id="sm-what">The most important box is the wide green bar at the bottom of the runner: the model-client seam. Almost every design decision in RaGuard follows from putting all model calls through it.</p>
+            <dl id="sm-dl"></dl>
+            <div class="sm-note" id="sm-note"><b>design note</b>Task code never talks to a model directly. It asks the registry for a client, and that client is already routed by config and already logging.</div>
+        </aside>
+    </div>
+</section>
+
+<!-- ── 2b. Work (sticky scenes) ──────────────────── -->
+<section class="scrolly scrolly--flip" id="work" data-chapter="work">
     <div class="scrolly-graphic">
         <div class="scenes">
-            <!-- RaGuard pipeline -->
+            <!-- RaGuard pipeline: replaced by the system map above; uncomment (and the step below) to roll back
             <div class="scene" data-scene="raguard">
                 <p class="scene-title">RaGuard <span>pipeline</span></p>
                 <div class="pipeline">
@@ -111,6 +310,17 @@
                     <div class="node" role="button" tabindex="0" data-node="4"><b>ffuf · Docker</b><small>confirmed on live target</small></div>
                 </div>
                 <div class="stat" id="raguard-stat"><span class="stat-num">80%</span><span class="stat-label">of 8B F1 · 2× throughput · $0 inference</span></div>
+            </div>
+            -->
+            <!-- Ferrite boot -->
+            <div class="scene" data-scene="ferrite">
+                <p class="scene-title">Ferrite <span>boot sequence</span></p>
+                <div class="boot" aria-hidden="true">
+                    <p><span class="bits">16</span>real mode<small>NASM stage-1 · BIOS loads sector 0</small></p>
+                    <p><span class="bits">32</span>protected mode<small>GDT loaded · CR0.PE = 1</small></p>
+                    <p><span class="bits">64</span>long mode<small>4-level paging · EFER.LME = 1</small></p>
+                    <p class="ok">❯ kernel_main()<small>no_std Rust · VGA text @ 0xb8000</small></p>
+                </div>
             </div>
             <!-- JdAtlas -->
             <div class="scene" data-scene="jdatlas">
@@ -131,6 +341,7 @@
         </div>
     </div>
     <div class="scrolly-steps">
+        <!-- RaGuard step: replaced by the system map above
         <div class="step" data-scene="raguard">
             <h3><a href="https://github.com/linnnn102/RaGuard" target="_blank" rel="noopener">RaGuard ↗</a></h3>
             <p>An agentic vulnerability detection copilot for Python web apps, running entirely on local models.</p>
@@ -140,6 +351,13 @@
                 <li tabindex="0" role="button" data-node="3">A 1.7B specialist, fine-tuned with QLoRA on 820 examples distilled from 11.8K logged teacher calls, then quantized to GGUF for local serving.</li>
                 <li tabindex="0" role="button" data-node="4">A finding is only marked <em>confirmed</em> after ffuf reproduces it against a live containerized target. The specialist kept 80% of the 8B baseline's F1 at 2× throughput, at zero inference cost.</li>
             </ul>
+            <a class="more" href="#raguard-map">❯ open the full system map ↓</a>
+        </div>
+        -->
+        <div class="step" data-scene="ferrite">
+            <span class="step-kicker">in progress</span>
+            <h3><a href="https://github.com/linnnn102/Ferrite" target="_blank" rel="noopener">Ferrite ↗</a></h3>
+            <p>An x86-64 OS from scratch in Rust and assembly, with no GRUB and no third-party crates. A hand-written NASM bootloader takes the CPU from real mode through protected mode into 64-bit long mode and boots a <em>no_std</em> Rust kernel, which drives VGA text output through a safe port abstraction.</p>
         </div>
         <div class="step" data-scene="jdatlas">
             <h3><a href="https://linnnn102.github.io/jd-atlas/" target="_blank" rel="noopener">JdAtlas ↗</a></h3>
@@ -167,16 +385,22 @@
     <p class="kicker">// toolkit</p>
     <div class="tool-groups">
         <div class="tool-group"><h4>Languages</h4><div class="tags">
-            <span>Python</span><span>Java</span><span>C++</span><span>SQL</span><span>TypeScript</span><span>Bash</span>
+            <span>Python</span><span>TypeScript</span><span>Rust</span><span>x86-64 Assembly</span><span>Java</span><span>C++</span><span>C# / .NET</span><span>SQL</span><span>Bash</span>
         </div></div>
         <div class="tool-group"><h4>AI &amp; LLM systems</h4><div class="tags">
-            <span>RAG</span><span>Embeddings</span><span>LoRA / QLoRA</span><span>Multi-Agent</span><span>Tool Calling</span><span>MCP</span><span>LLM Evaluation</span><span>DSPy</span><span>Ollama</span><span>Transformers</span>
+            <span>Multi-Agent</span><span>Tool Calling</span><span>MCP</span><span>RAG</span><span>Embeddings</span><span>LoRA / QLoRA</span><span>Unsloth</span><span>PyTorch</span><span>Transformers</span><span>GGUF</span><span>Ollama</span><span>Gemini</span><span>LLM Evaluation</span><span>DSPy</span>
         </div></div>
-        <div class="tool-group"><h4>Backend &amp; data</h4><div class="tags">
-            <span>FastAPI</span><span>Spring Boot</span><span>Node.js</span><span>NestJS</span><span>React</span><span>PostgreSQL</span><span>MongoDB</span><span>Pandas</span><span>ETL</span>
+        <div class="tool-group"><h4>Backend &amp; frontend</h4><div class="tags">
+            <span>FastAPI</span><span>Flask</span><span>Node.js</span><span>Express</span><span>Spring Boot</span><span>React</span><span>React Native</span><span>Expo</span><span>Three.js</span><span>Zod</span>
         </div></div>
-        <div class="tool-group"><h4>Tools &amp; cloud</h4><div class="tags">
-            <span>Docker</span><span>AWS</span><span>Kubernetes</span><span>GitHub Actions</span><span>Jenkins</span><span>Linux</span><span>Pytest</span>
+        <div class="tool-group"><h4>Data</h4><div class="tags">
+            <span>PostgreSQL</span><span>SQL Server</span><span>BigQuery</span><span>Pandas</span><span>NumPy</span><span>scikit-learn</span><span>OR-Tools</span><span>ETL</span>
+        </div></div>
+        <div class="tool-group"><h4>Systems &amp; security</h4><div class="tags">
+            <span>NASM</span><span>no_std Rust</span><span>QEMU</span><span>GDB</span><span>ffuf</span><span>Container hardening</span>
+        </div></div>
+        <div class="tool-group"><h4>Infra &amp; cloud</h4><div class="tags">
+            <span>Docker</span><span>GitHub Actions</span><span>AWS</span><span>Kubernetes</span><span>Jenkins</span><span>Linux</span><span>Pytest</span>
         </div></div>
     </div>
 </section>
