@@ -420,6 +420,7 @@ svg.dim .sm-edge.on { animation: sm-flow 0.8s linear infinite; stroke-dasharray:
     transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .paper.is-visible { opacity: 1; transform: none; }
+.paper + .paper { margin-top: 64px; }
 .paper .step-kicker { display: block; }
 .paper h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 14px; }
 .paper h3 a { color: var(--text); }
